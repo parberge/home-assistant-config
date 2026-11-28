@@ -1,7 +1,7 @@
 - id: lights_basement_stairs_toggle
   alias: "Tänd/släck lampor källartrapp"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: binary_sensor.rorelsesensor_kallartrappen_occupancy
       from: "on"
       to: "off"
@@ -9,19 +9,19 @@
         minutes: 1
       id: turn_off
     - type: motion
-      platform: device
+      trigger: device
       device_id: 54c1cc3ec619dbc2ed3e18f0222124f1
       entity_id: binary_sensor.rorelsesensor_kallartrappen_occupancy
       domain: binary_sensor
       id: turn_on
-  action:
+  actions:
     - alias: "Turn on/off basement stairs light"
       choose:
         - conditions:
             - condition: trigger
               id: turn_on
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               target:
                 entity_id:
                   - light.kallartrapp
@@ -29,39 +29,39 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               target:
                 entity_id:
                   - light.kallartrapp
 
 - alias: "Slå på/av barnenvaktsläge"
   mode: single
-  trigger:
-    - platform: mqtt
+  triggers:
+    - trigger: mqtt
       topic: zigbee2mqtt/0x00158d0002901693/action
       payload: single
-  action:
-    - service: input_boolean.toggle
+  actions:
+    - action: input_boolean.toggle
       target:
         entity_id: input_boolean.barnvaktslage
 
 - id: lights_hallway_toggle
   alias: "Tänd/Släck lampor i hallen"
   mode: restart
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id:
         - lock.ytterdorren
       from: locked
       to: unlocked
 
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.mainfloor_movement
       to: "on"
       id: turn_on
 
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.mainfloor_movement
       to: "off"
@@ -69,21 +69,21 @@
         minutes: 2
       id: dim
 
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.mainfloor_movement
       to: "off"
       for:
         minutes: 5
       id: turn_off
-  action:
+  actions:
     - alias: "Control hallway lights"
       choose:
         - conditions:
             - condition: trigger
               id: turn_on
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_2
@@ -92,7 +92,7 @@
             - condition: trigger
               id: dim
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_2
@@ -102,32 +102,32 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               target:
                 entity_id:
                   - light.dimmer_2
 
 - id: Light_mainfloor_painting
   alias: "Tänd/släck tavelljus"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: camera.uvc_g3_flex
       to: "recording"
       id: turn_on
-    - platform: state
+    - trigger: state
       entity_id: camera.uvc_g3_flex
       to: "idle"
       for:
         minutes: 30
       id: turn_off
-  action:
+  actions:
     - alias: "Turn on/off painting light"
       choose:
         - conditions:
             - condition: trigger
               id: turn_on
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               target:
                 entity_id:
                   - light.strombrytare_vardagsrummet
@@ -135,7 +135,7 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               target:
                 entity_id:
                   - light.strombrytare_vardagsrummet

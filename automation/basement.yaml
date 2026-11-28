@@ -2,15 +2,15 @@
 - id: cinema_lights_chooser
   alias: "Kontrollera lampan i biorummet"
   mode: single
-  trigger:
+  triggers:
     - type: occupied
-      platform: device
+      trigger: device
       device_id: 4b0d7543ec8343940e524c089c820493
       entity_id: e665522612367f0e76572763a0e352d1
       domain: binary_sensor
       id: turn_on
 
-    - platform: state
+    - trigger: state
       entity_id:
         - media_player.shield
         - media_player.android_tv_192_168_7_238
@@ -21,12 +21,12 @@
         - "idle"
       id: turn_on_2
 
-    - platform: state
+    - trigger: state
       entity_id: media_player.tv_kallare
       to: "off"
       id: turn_on_2
 
-    - platform: state
+    - trigger: state
       entity_id:
         - media_player.shield
         - media_player.android_tv_192_168_7_238
@@ -38,7 +38,7 @@
         - "buffering"
       id: turn_off
 
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.biorummet_occupancy
       to: "off"
@@ -46,7 +46,7 @@
         minutes: 20
       id: turn_off_2
 
-  action:
+  actions:
     - alias: "Light actions for cinema room"
       choose:
         - conditions:
@@ -60,7 +60,7 @@
               state: "off"
 
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_biorummet
@@ -71,7 +71,7 @@
               id: turn_on_2
 
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_biorummet
@@ -81,7 +81,7 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               data:
                 entity_id: light.dimmer_biorummet
                 transition: 5
@@ -92,33 +92,33 @@
               entity_id: media_player.tv_kallare
               state: "off"
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               data:
                 entity_id: light.dimmer_biorummet
                 transition: 5
 
 - id: lights_basement_hall_toggle
   alias: "Tänd/släck lampor källargången"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: binary_sensor.0x842e14fffe435f26_occupancy
       from: "on"
       to: "off"
       id: turn_off
     - type: occupied
-      platform: device
+      trigger: device
       device_id: cc4699ce2bf6f9ef6e78630e0f7af412
       entity_id: 83b9f23b9b96adacc1c4069d4cde949e
       domain: binary_sensor
       id: turn_on
-  action:
+  actions:
     - alias: "Turn on/off basement hall light"
       choose:
         - conditions:
             - condition: trigger
               id: turn_on
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               target:
                 entity_id:
                   - light.kallargangen_5
@@ -126,7 +126,7 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               target:
                 entity_id:
                   - light.kallargangen_5
@@ -136,35 +136,35 @@
 - id: lights_basement_bathroom
   alias: "Tänd/släck lampor källarbadrum"
   mode: restart
-  trigger:
+  triggers:
     - type: occupied
-      platform: device
+      trigger: device
       device_id: aa334e01b5ac06268d684a29df3c06fc
       entity_id: a4ceb169f7b58d68b0ec2c4776d1e6d2
       domain: binary_sensor
       id: turn_on
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.badrum_kallaren_occupancy
       to: "off"
       for:
         minutes: 5
       id: dim
-    - platform: state
+    - trigger: state
       entity_id:
         - binary_sensor.badrum_kallaren_occupancy
       to: "off"
       for:
         minutes: 20
       id: turn_off
-  action:
+  actions:
     - alias: "Control the lights in the basement bathroom"
       choose:
         - conditions:
             - condition: trigger
               id: turn_on
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_2_7
@@ -173,7 +173,7 @@
             - condition: trigger
               id: dim
           sequence:
-            - service: light.turn_on
+            - action: light.turn_on
               data:
                 entity_id:
                   - light.dimmer_2_7
@@ -183,7 +183,7 @@
             - condition: trigger
               id: turn_off
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               data:
                 entity_id:
                   - light.dimmer_2_7

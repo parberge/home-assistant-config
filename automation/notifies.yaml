@@ -2,17 +2,17 @@
   alias: "Dörr öppen notis"
   variables:
     door_sensors: !include door_sensors.yml
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: zone.home
       to: "0"
 
-    - platform: state
+    - trigger: state
       entity_id:
         - input_boolean.vacation_mode
         - input_boolean.all_asleep
       to: "on"
-  action:
+  actions:
     - variables:
         open_doors: >-
           {{ expand(door_sensors)
@@ -21,7 +21,7 @@
              | list }}
     - condition: template
       value_template: "{{ open_doors | length > 0 }}"
-    - service: telegram_bot.send_message
+    - action: telegram_bot.send_message
       data:
         title: "Dörr öppen"
         message: |-
@@ -30,18 +30,18 @@
           {% endfor %}
 
 - alias: "Tvätten klar"
-  trigger:
-    platform: state
+  triggers:
+    trigger: state
     entity_id: sensor.washing_machine
     from: "on"
     to: "standby"
-  condition:
+  conditions:
     - condition: numeric_state
       entity_id:
         - zone.home
-      above: "0"
-  action:
-    - service: telegram_bot.send_message
+      above: 0
+  actions:
+    - action: telegram_bot.send_message
       data:
         message: |
           Tvätten är klar!
@@ -54,69 +54,69 @@
         message: "Tvätten är klar!"
 
 - alias: "Tvätten är fortfarande kvar"
-  trigger:
-    platform: state
+  triggers:
+    trigger: state
     entity_id: sensor.washing_machine
     from: "on"
     to: "standby"
     for:
       hours: 1
-  action:
-    - service: telegram_bot.send_message
+  actions:
+    - action: telegram_bot.send_message
       data:
         message: "Tvätten är fortfarande klar. Om den är urplockad har ni glömt stänga av maskinen"
 
 - alias: Update Available Notification
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: binary_sensor.home_assistant_website_update_available
       from: "off"
       to: "on"
-  action:
-    - service: telegram_bot.send_message
+  actions:
+    - action: telegram_bot.send_message
       data:
         message: |
           Ny hass version: {{ states.sensor.home_assistant_website.state }}
           {{ states.sensor.home_assistant_website.attributes.release_notes }}
 
 - alias: "leaving work"
-  trigger:
-    platform: zone
+  triggers:
+    trigger: zone
     entity_id: person.par
     zone: zone.par_jobb
     event: leave
-  condition:
+  conditions:
     condition: time
-    after: "16:00"
-  action:
-    - service: telegram_bot.send_message
+    after: "16:00:00"
+  actions:
+    - action: telegram_bot.send_message
       data:
         message: |
           Tänkte bara säga att Pär lämnade jobbet precis. Förmodligen är han på väg hem!
 
 - alias: "Glöm inte tvätten"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: zone.home
       to: "0"
-    - platform: numeric_state
+    - trigger: numeric_state
       entity_id: zone.home
-      above: "0"
-    - platform: state
+      above: 0
+    - trigger: state
       entity_id:
         - input_boolean.guest_mode
         - input_boolean.vacation_mode
       from: "off"
       to: "on"
-  condition:
+  conditions:
     condition: not
     conditions:
       - condition: state
         entity_id:
           - sensor.washing_machine
         state: "off"
-  action:
-    - service: telegram_bot.send_message
+  actions:
+    - action: telegram_bot.send_message
       data:
         message: |
           Vill bara påminna om att tvättmaskinen är fortfarande igång.

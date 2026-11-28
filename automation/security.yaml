@@ -1,16 +1,16 @@
 - id: security_activate_alarm
   alias: "Aktivera larmet"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: binary_sensor.no_movement_in_house
       from: "off"
       to: "on"
       for:
         hours: 2
-    - platform: state
+    - trigger: state
       entity_id: input_boolean.all_asleep
       to: "on"
-  action:
+  actions:
     - choose:
         - conditions:
             - condition: numeric_state
@@ -22,15 +22,15 @@
                   entity_id: alarm_control_panel.ha_alarm
                   state: armed_away
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               entity_id:
                 - light.inomhus
-            - service: lock.lock
+            - action: lock.lock
               entity_id:
                 - lock.ytterdorren
               data:
                 code: !secret verisure_door_pin
-            - service: alarm_control_panel.alarm_arm_away
+            - action: alarm_control_panel.alarm_arm_away
               entity_id: alarm_control_panel.ha_alarm
 
         - conditions:
@@ -43,36 +43,36 @@
                   entity_id: alarm_control_panel.ha_alarm
                   state: armed_home
           sequence:
-            - service: light.turn_off
+            - action: light.turn_off
               entity_id:
                 - light.inomhus
-            - service: lock.lock
+            - action: lock.lock
               entity_id:
                 - lock.ytterdorren
               data:
                 code: !secret verisure_door_pin
-            - service: alarm_control_panel.alarm_arm_home
+            - action: alarm_control_panel.alarm_arm_home
               entity_id: alarm_control_panel.ha_alarm
 
 - id: security_deactivate_alarm
   alias: "Deaktivera larmet"
-  trigger:
-    - platform: numeric_state
+  triggers:
+    - trigger: numeric_state
       entity_id: zone.home
-      above: "0"
-    - platform: state
+      above: 0
+    - trigger: state
       entity_id: input_boolean.all_asleep
       to: "off"
-  condition:
+  conditions:
     condition: not
     conditions:
       - condition: state
         entity_id: alarm_control_panel.ha_alarm
         state: disarmed
-  action:
-    - service: alarm_control_panel.alarm_disarm
+  actions:
+    - action: alarm_control_panel.alarm_disarm
       entity_id: alarm_control_panel.ha_alarm
-    - service: telegram_bot.send_message
+    - action: telegram_bot.send_message
       data:
         chat_id: !secret telegram_par_chat_id
         title: "Deaktiverar larmet"
@@ -80,100 +80,100 @@
 
 - id: security_trigger_alarm
   alias: "Trigga larmet i bortaläge"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id:
         - binary_sensor.topfloor_movement
         - binary_sensor.mainfloor_movement
         - binary_sensor.basement_movement
       to: "on"
-    - platform: state
+    - trigger: state
       entity_id: !include door_sensors.yml
       to: "on"
-    - platform: state
+    - trigger: state
       entity_id: lock.ytterdorren
       from: "locked"
       to: "unlocked"
-  condition:
+  conditions:
     - condition: state
       entity_id: alarm_control_panel.ha_alarm
       state: armed_away
-  action:
-    - service: alarm_control_panel.alarm_trigger
+  actions:
+    - action: alarm_control_panel.alarm_trigger
       entity_id: alarm_control_panel.ha_alarm
-    - service: input_text.set_value
+    - action: input_text.set_value
       data:
         entity_id: input_text.triggered_alarm_entities
         value: "{{ trigger.entity_id }}"
 
 - alias: "Trigga larmet i hemmaläge"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: !include door_sensors.yml
       to: "on"
-    - platform: state
+    - trigger: state
       entity_id: lock.ytterdorren
       from: "locked"
       to: "unlocked"
-  condition:
+  conditions:
     - condition: state
       entity_id: alarm_control_panel.ha_alarm
       state: armed_home
-  action:
-    - service: alarm_control_panel.alarm_trigger
+  actions:
+    - action: alarm_control_panel.alarm_trigger
       entity_id: alarm_control_panel.ha_alarm
-    - service: input_text.set_value
+    - action: input_text.set_value
       data:
         entity_id: input_text.triggered_alarm_entities
         value: "{{ trigger.entity_id }}"
 
 - id: security_notify_alarm
   alias: "Skicka notis när larmet triggas"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: alarm_control_panel.ha_alarm
       to: "triggered"
-  action:
-    - service: telegram_bot.send_message
+  actions:
+    - action: telegram_bot.send_message
       data:
         chat_id: !secret telegram_par_chat_id
         title: "ALARM!"
         message: "Larmet utlöst! Klockan {{ now().strftime('%H:%M') }}. Triggat av `{{ states('input_text.triggered_alarm_entities') }}`"
-    - service: input_text.set_value
+    - action: input_text.set_value
       data:
         entity_id: input_text.triggered_alarm_entities
         value: ""
 
 - id: security_autolock_door
   alias: "Lås ytterdörren automatiskt"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id: lock.ytterdorren
       to: "unlocked"
       for:
         minutes: 10
-    - platform: state
+    - trigger: state
       entity_id: binary_sensor.no_movement_in_house
       from: "off"
       to: "on"
       for:
         minutes: 10
-  action:
-    - service: lock.lock
+  actions:
+    - action: lock.lock
       entity_id: lock.ytterdorren
       data:
         code: !secret verisure_door_pin
 
 - id: security_flooding_alert
   alias: "Skicka notis vid vattenlarm"
-  trigger:
-    - platform: state
+  triggers:
+    - trigger: state
       entity_id:
         - binary_sensor.0x54ef441000b43497_water_leak
         - binary_sensor.0x54ef441000b46426_water_leak
       to: "on"
-  action:
-    - service: telegram_bot.send_message
+  actions:
+    - action: telegram_bot.send_message
       data:
         title: "Vattenlarm!"
         message: "Vattenlarm utlöst klockan {{ now().strftime('%H:%M') }} av `{{ state_attr(trigger.entity_id, 'friendly_name') }}`"

@@ -53,7 +53,7 @@
 
     - trigger: numeric_state
       entity_id: zone.home
-      above: "0"
+      above: 0
       for:
         hours: 1
       id: deactivate
@@ -109,7 +109,7 @@
   conditions:
     - condition: numeric_state
       entity_id: zone.home
-      above: "0"
+      above: 0
     - condition: time
       after: input_datetime.night_time
       before: input_datetime.morning_time
