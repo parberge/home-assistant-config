@@ -12,7 +12,6 @@
 
     - trigger: state
       entity_id:
-        - media_player.shield
         - media_player.android_tv_192_168_7_238
       from:
         - "playing"
@@ -28,7 +27,6 @@
 
     - trigger: state
       entity_id:
-        - media_player.shield
         - media_player.android_tv_192_168_7_238
         - media_player.tv_kallare
       to:
