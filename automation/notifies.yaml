@@ -29,6 +29,28 @@
           {% for door in open_doors %}- {{ door }}
           {% endfor %}
 
+- id: notify_empty_house_no_movement
+  alias: "Notis när ingen är hemma och huset varit stilla i en timme"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.no_movement_in_house
+      to: "on"
+      for:
+        hours: 1
+  conditions:
+    - condition: state
+      entity_id: zone.home
+      state: "0"
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: input_boolean.all_asleep
+          state: "on"
+  actions:
+    - action: telegram_bot.send_message
+      data:
+        message: "Ingen är hemma och ingen rörelse har registrerats i huset på en timme. Kan vara läge att slå på Verisure-larmet"
+
 - alias: "Tvätten klar"
   triggers:
     trigger: state

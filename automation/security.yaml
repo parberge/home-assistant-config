@@ -54,6 +54,19 @@
             - action: alarm_control_panel.alarm_arm_home
               entity_id: alarm_control_panel.ha_alarm
 
+- id: lights_indoor_off_when_verisure_armed_away
+  alias: "Släck inomhuslampor efter 20 minuter med Verisure i bortaläge"
+  triggers:
+    - trigger: state
+      entity_id: alarm_control_panel.verisure_alarm_2
+      to: armed_away
+      for:
+        minutes: 20
+  actions:
+    - action: light.turn_off
+      target:
+        entity_id: light.inomhus
+
 - id: security_deactivate_alarm
   alias: "Deaktivera larmet"
   triggers:
