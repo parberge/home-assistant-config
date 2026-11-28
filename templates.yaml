@@ -3,8 +3,10 @@
       default_entity_id: binary_sensor.mainfloor_movement
       device_class: occupancy
       availability: >-
-        {{ has_value('binary_sensor.motion_hallen')
-        and has_value('binary_sensor.rorelsesensor_kallartrappen_occupancy') }}
+        {{ is_state('binary_sensor.motion_hallen', 'on')
+        or is_state('binary_sensor.rorelsesensor_kallartrappen_occupancy', 'on')
+        or (has_value('binary_sensor.motion_hallen')
+        and has_value('binary_sensor.rorelsesensor_kallartrappen_occupancy')) }}
       state: >-
         {{ is_state('binary_sensor.motion_hallen', 'on') 
         or is_state('binary_sensor.rorelsesensor_kallartrappen_occupancy', 'on') }}
@@ -12,10 +14,14 @@
       default_entity_id: binary_sensor.basement_movement
       device_class: occupancy
       availability: >-
-        {{ has_value('binary_sensor.0x842e14fffe435f26_occupancy')
+        {{ is_state('binary_sensor.0x842e14fffe435f26_occupancy', 'on')
+        or is_state('binary_sensor.badrum_kallaren_occupancy', 'on')
+        or is_state('binary_sensor.biorummet_occupancy', 'on')
+        or is_state('camera.basement', 'recording')
+        or (has_value('binary_sensor.0x842e14fffe435f26_occupancy')
         and has_value('binary_sensor.badrum_kallaren_occupancy')
         and has_value('binary_sensor.biorummet_occupancy')
-        and has_value('camera.basement') }}
+        and has_value('camera.basement')) }}
       state: >-
         {{ is_state('binary_sensor.0x842e14fffe435f26_occupancy', 'on') 
         or is_state('binary_sensor.badrum_kallaren_occupancy', 'on') 
