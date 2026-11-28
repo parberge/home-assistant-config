@@ -13,16 +13,14 @@
   action:
     - choose:
         - conditions:
-            condition: not
-            conditions:
-              - condition: numeric_state
-                entity_id:
-                  - zone.home
-                above: "0"
-              - condition: state
-                entity_id:
-                  - alarm_control_panel.ha_alarm
-                state: armed
+            - condition: numeric_state
+              entity_id: zone.home
+              below: 1
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: alarm_control_panel.ha_alarm
+                  state: armed_away
           sequence:
             - service: light.turn_off
               entity_id:
@@ -36,16 +34,14 @@
               entity_id: alarm_control_panel.ha_alarm
 
         - conditions:
-            condition: not
-            conditions:
-              - condition: state
-                entity_id:
-                  - input_boolean.all_asleep
-                state: "off"
-              - condition: state
-                entity_id:
-                  - alarm_control_panel.ha_alarm
-                state: armed
+            - condition: state
+              entity_id: input_boolean.all_asleep
+              state: "on"
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: alarm_control_panel.ha_alarm
+                  state: armed_home
           sequence:
             - service: light.turn_off
               entity_id:
@@ -114,7 +110,6 @@
   trigger:
     - platform: state
       entity_id: !include door_sensors.yml
-      from: "off"
       to: "on"
     - platform: state
       entity_id: lock.ytterdorren
@@ -176,7 +171,6 @@
       entity_id:
         - binary_sensor.0x54ef441000b43497_water_leak
         - binary_sensor.0x54ef441000b46426_water_leak
-      from: "off"
       to: "on"
   action:
     - service: telegram_bot.send_message

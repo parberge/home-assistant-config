@@ -2,12 +2,20 @@
     - name: Rörelse bottenvåning
       default_entity_id: binary_sensor.mainfloor_movement
       device_class: occupancy
+      availability: >-
+        {{ has_value('binary_sensor.motion_hallen')
+        and has_value('binary_sensor.rorelsesensor_kallartrappen_occupancy') }}
       state: >-
         {{ is_state('binary_sensor.motion_hallen', 'on') 
         or is_state('binary_sensor.rorelsesensor_kallartrappen_occupancy', 'on') }}
     - name: Rörelse källaren
       default_entity_id: binary_sensor.basement_movement
       device_class: occupancy
+      availability: >-
+        {{ has_value('binary_sensor.0x842e14fffe435f26_occupancy')
+        and has_value('binary_sensor.badrum_kallaren_occupancy')
+        and has_value('binary_sensor.biorummet_occupancy')
+        and has_value('camera.basement') }}
       state: >-
         {{ is_state('binary_sensor.0x842e14fffe435f26_occupancy', 'on') 
         or is_state('binary_sensor.badrum_kallaren_occupancy', 'on') 
@@ -16,11 +24,18 @@
     - name: Rörelse övervåning
       default_entity_id: binary_sensor.topfloor_movement
       device_class: occupancy
+      availability: >-
+        {{ has_value('binary_sensor.rorelsesensor_overvaningen_occupancy') }}
       state: >-
         {{ is_state('binary_sensor.rorelsesensor_overvaningen_occupancy', 'on') }}
     - name: Ingen rörelse i huset
       default_entity_id: binary_sensor.no_movement_in_house
       device_class: occupancy
+      availability: >-
+        {{ has_value('binary_sensor.mainfloor_movement')
+        and has_value('binary_sensor.basement_movement')
+        and has_value('binary_sensor.topfloor_movement')
+        and has_value('media_player.tv_kallare') }}
       state: >-
         {{ is_state('binary_sensor.mainfloor_movement', 'off')
         and is_state('binary_sensor.basement_movement', 'off')

@@ -89,8 +89,6 @@
             - condition: state
               entity_id: input_boolean.vacation_mode
               state: "on"
-              for:
-                hours: 24
           sequence:
             - service: input_boolean.turn_off
               target:
@@ -156,6 +154,7 @@
     - platform: state
       entity_id: input_boolean.guest_mode
       id: guest_mode_off
+      to: "off"
   action:
     - choose:
         - conditions:
