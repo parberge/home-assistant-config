@@ -1,5 +1,7 @@
 - id: notify_open_door
   alias: "Dörr öppen notis"
+  variables:
+    door_sensors: !include door_sensors.yml
   trigger:
     - platform: state
       entity_id: zone.home
@@ -11,30 +13,21 @@
         - input_boolean.all_asleep
       to: "on"
   action:
-    - choose:
-        - conditions:
-            - condition: or
-              conditions:
-                - condition: state
-                  entity_id: binary_sensor.sovrummet_contact
-                  attribute: contact
-                  state: open
-                - condition: state
-                  entity_id: binary_sensor.altandorren_contact
-                  attribute: contact
-                  state: open
-          sequence:
-            - service: telegram_bot.send_message
-              data:
-                title: "Dörr öppen"
-                message: |
-                  Följande dörr(ar) är öppna:
-                  {% if is_state('binary_sensor.sovrummet_contact', 'open') %}
-                    - Balkongdörren
-                  {% endif %}
-                  {% if is_state('binary_sensor.altandorren_contact', 'open') %}
-                    - Altandörren
-                  {% endif %}
+    - variables:
+        open_doors: >-
+          {{ expand(door_sensors)
+             | selectattr('state', 'eq', 'on')
+             | map(attribute='name')
+             | list }}
+    - condition: template
+      value_template: "{{ open_doors | length > 0 }}"
+    - service: telegram_bot.send_message
+      data:
+        title: "Dörr öppen"
+        message: |-
+          Följande dörr(ar) är öppna:
+          {% for door in open_doors %}- {{ door }}
+          {% endfor %}
 
 - alias: "Tvätten klar"
   trigger:

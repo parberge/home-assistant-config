@@ -90,8 +90,9 @@
         - binary_sensor.topfloor_movement
         - binary_sensor.mainfloor_movement
         - binary_sensor.basement_movement
-        - binary_sensor.altandorren_contact
-        - binary_sensor.sovrummet_contact
+      to: "on"
+    - platform: state
+      entity_id: !include door_sensors.yml
       to: "on"
     - platform: state
       entity_id: lock.ytterdorren
@@ -112,8 +113,7 @@
 - alias: "Trigga larmet i hemmaläge"
   trigger:
     - platform: state
-      entity_id:
-        - binary_sensor.altandorren_contact
+      entity_id: !include door_sensors.yml
       from: "off"
       to: "on"
     - platform: state
