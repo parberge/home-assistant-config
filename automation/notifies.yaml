@@ -29,8 +29,8 @@
           {% for door in open_doors %}- {{ door }}
           {% endfor %}
 
-- id: notify_empty_house_no_movement
-  alias: "Notis när ingen är hemma och huset varit stilla i en timme"
+- id: notify_activate_verisure_alarm
+  alias: "Notis när ingen är hemma och läge att slå på Verisure-larmet"
   triggers:
     - trigger: state
       entity_id: binary_sensor.no_movement_in_house
@@ -41,11 +41,12 @@
     - condition: state
       entity_id: zone.home
       state: "0"
-    - condition: not
-      conditions:
-        - condition: state
-          entity_id: input_boolean.all_asleep
-          state: "on"
+    - condition: state
+      entity_id: input_boolean.all_asleep
+      state: "off"
+    - condition: state
+      entity_id: alarm_control_panel.verisure_alarm_2
+      state: disarmed
   actions:
     - action: telegram_bot.send_message
       data:
