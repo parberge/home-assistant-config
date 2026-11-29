@@ -53,7 +53,6 @@ timer: !include timers.yaml
 camera: !include cameras.yaml
 input_text: !include input_text.yaml
 input_datetime: !include input_datetime.yaml
-mqtt: !include mqtt.yaml
 
 switch:
   - platform: wake_on_lan
