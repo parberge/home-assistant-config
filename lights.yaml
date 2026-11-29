@@ -1,0 +1,40 @@
+# Indoor lights that are not controlled by the sun.
+- platform: group
+  name: inomhus
+  unique_id: indoor_lights
+  entities:
+    - light.dimmer_biorummet
+    - light.dimmer_2_7 # Badrum källare
+    - light.kallargangen_5
+    - light.kallartrapp # Group: Källartrapp 1 & 2
+    - light.dimmer_2 # Hallen
+    - light.dimmer_2_3 # Köket
+    - light.dimmer_2_4 # Vardagsrummet
+    - light.strombrytare_vardagsrummet # Lampa tavla
+    - light.dimmer_2_5 # Samuels rum
+    - light.dimmer_2_6 # Sovrummet
+    - light.dimmer_2_8 # Badrum övervåning
+
+- platform: group
+  name: Källartrapp
+  unique_id: basement_stairs_lights
+  entities:
+    - light.kallartrapp_1
+    - light.kallartrapp_2
+
+- platform: group
+  name: Baksidan
+  unique_id: backyard_lights
+  entities:
+    - light.baksida_1
+    - light.baksida_mitten
+    - light.baksida_langst_bort
+
+- platform: group
+  name: Utomhus
+  unique_id: outdoor_lights
+  entities:
+    - light.baksidan
+    - light.0x086bd7fffe038009
+    - light.kallaringang
+    - light.0x000d6ffffead8e75
